@@ -1,0 +1,104 @@
+---
+name: vp-xml-diagram
+description: À utiliser quand Arthur veut un diagramme UML (surtout un diagramme d'activité avec couloirs) prêt à importer dans Visual Paradigm, à partir d'une image, d'un PlantUML ou d'une description : génère un XML importable via Project > Import > XML.
+---
+
+# Diagramme → fichier importable dans Visual Paradigm
+
+Visual Paradigm (licence Standard de l'IUT, VP 16.1) n'importe gratuitement que
+son propre format XML. L'astuce : on part d'un **vrai export VP** (le template
+dans `assets/template/`) et on y réécrit le diagramme dans exactement le même
+format. VP le relit comme un de ses exports. Testé et validé en déc. 2026 sur le
+diagramme « Consultation du catalogue de jeux ».
+
+## Diagramme d'activité avec couloirs (automatique)
+
+1. **Transcrire** le diagramme d'Arthur (image, PlantUML, texte) en spec JSON.
+   Exemple complet : `assets/exemples/catalogue.json`. Format :
+
+   ```json
+   {
+     "name": "Nom du diagramme",
+     "lanes": ["Visiteur", "Site", "Serveur 1"],
+     "nodes": [
+       {"id": "start", "type": "initial", "lane": "Visiteur", "row": 0},
+       {"id": "a1", "type": "action", "lane": "Visiteur", "row": 1, "name": "Accéder au catalogue"},
+       {"id": "d1", "type": "decision", "lane": "Site", "row": 2, "name": "Serveur dispo ?"},
+       {"id": "ok", "type": "action", "lane": "Site", "row": 3, "slot": -1, "name": "Afficher"},
+       {"id": "ko", "type": "action", "lane": "Site", "row": 3, "slot": 1, "name": "Erreur"},
+       {"id": "m1", "type": "merge", "lane": "Visiteur", "row": 4},
+       {"id": "fin", "type": "final", "lane": "Visiteur", "row": 5}
+     ],
+     "flows": [
+       {"from": "start", "to": "a1"},
+       {"from": "d1", "to": "ok", "guard": "oui"}
+     ]
+   }
+   ```
+
+   - `type` : `initial`, `action`, `decision`, `merge`, `final` (le template
+     contient ces 5 types). `fork`, `join`, `flowfinal` sont prévus mais il
+     faut d'abord un export d'exemple qui en contient (voir plus bas).
+   - `row` : ordre vertical (une rangée = une ligne du diagramme). Chaque
+     étape a sa propre rangée, sauf les branches d'une décision, qui partagent la même.
+   - `slot` : -1 / 0 / 1 = à gauche / au centre / à droite dans le couloir.
+     Les deux branches d'une décision vont en -1 et 1.
+   - `guard` : sans crochets (`"oui"` s'affiche `[oui]`).
+   - Retour en arrière (boucle) ou saut par-dessus des étapes : le script le
+     détecte et fait passer la flèche par la marge gauche du couloir.
+     `"route": "gutter"` force ce comportement.
+   - Bonne pratique UML : mettre un `merge` là où plusieurs flèches entrent
+     (fin d'un if, entrée d'une boucle) plutôt que plusieurs flèches sur une action.
+
+2. **Générer, valider, prévisualiser** (depuis le dossier du skill) :
+
+   ```bash
+   S=<chemin du skill>
+   python3 -I $S/scripts/gen_activity.py spec.json $S/assets/template/template.xml sortie/diagramme.xml
+   python3 -I $S/scripts/validate.py sortie/diagramme.xml $S/assets/template/template.xml
+   python3 -I $S/scripts/preview.py sortie/diagramme.xml apercu.png
+   ```
+
+   Regarder `apercu.png` avec Read. Si des flèches se croisent ou si des boîtes
+   se chevauchent, ajuster `row` / `slot` (ou `w`, `h`, `dx` sur un noeud) et
+   régénérer. L'aperçu sert à vérifier : il ressemble au rendu VP sans être identique.
+
+3. **Livrer** : copier `$S/assets/template/data` à côté du XML (dossier
+   `sortie/data`), zipper `sortie/` et l'envoyer avec SendUserFile, avec l'aperçu.
+   Instructions pour Arthur :
+   - dézipper, en gardant le `.xml` et le dossier `data` ensemble ;
+   - dans VP, **créer un projet vide** (Project > New), sinon le diagramme se
+     mélange avec ce qui existe déjà ;
+   - Project > Import > XML…, choisir le `.xml`, puis OK ;
+   - ouvrir le diagramme depuis le Diagram Navigator.
+   Si VP refuse le fichier : demander une capture de l'erreur.
+
+## Un élément ou un type de diagramme pas encore géré
+
+Le script ne sait recopier que ce qu'il a vu dans un export réel. Pour un
+nouvel élément (fork/join, noeud objet, signal…) ou un autre type de
+diagramme (classes, cas d'utilisation, séquence, états…) :
+
+1. Demander à Arthur un **petit diagramme d'exemple** du type voulu, qui
+   contient un exemplaire de chaque élément et de chaque type de lien, avec des
+   noms reconnaissables (A, B, Action 1…). Il l'exporte avec Project > Export >
+   XML…, structure **Simple**, en cochant ce diagramme (le compteur « Number of
+   selected Diagrams » doit être à 1), puis il envoie le `.xml` et le dossier
+   `data` (zippé).
+2. `python3 -I scripts/inspect_export.py export.xml` pour voir les balises,
+   le lien modèle ↔ vue et les coordonnées. Lire `references/format-vp-xml.md`.
+3. Activité : remplacer le template par ce nouvel export (il contient les
+   nouveaux éléments) et ajouter la balise dans `TYPE_TAG` / `SIZE` de
+   `gen_activity.py` si besoin. Autre type : écrire un générateur sur le même
+   modèle (recopier les attributs des éléments du template, Id neufs, modèle
+   dans `Models`, vue dans `Diagrams`), valider, prévisualiser.
+4. Compléter `references/format-vp-xml.md` avec ce qui a été appris.
+
+## Pièges connus
+
+- L'XMI n'est pas inclus dans toutes les éditions et ne garde pas la mise en
+  page. VPasCode et l'import « Pipeline » sont payants. Ne pas les proposer.
+- Le template vient du projet d'Arthur (auteur E258573H, VP 16.1.1). Si VP
+  change de version et refuse le fichier, refaire un export d'exemple et
+  l'utiliser comme template.
+- Ne jamais écrire le XML de zéro : toujours partir d'un export réel.
