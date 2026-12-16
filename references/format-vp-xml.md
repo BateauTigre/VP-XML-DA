@@ -85,6 +85,36 @@ ControlFlow. Pas encore vus (il faut un export d'exemple) : ForkNode,
 JoinNode, FlowFinalNode, ObjectNode, SendSignalAction, AcceptEventAction,
 ObjectFlow, diagramme sans couloir.
 
+## Diagramme de classes (appris sur l'export du 16/12/2026)
+
+- Modèle : `Package` > `ModelChildren` > `Class` (Abstract="true" pour abstraite).
+  Interface / énumération = `Class` + `<Stereotypes><Stereotype Idref Name="Interface|enumeration"/>`.
+  Ordre des enfants d'une Class : Stereotypes, ModelChildren, FromSimpleRelationships,
+  ToSimpleRelationships, MasterView.
+- `Attribute` : Type="String" (texte) ou `<Type><Class Idref/></Type>` ; Visibility ;
+  Scope="classifier" = statique ; InitialValue="5".
+- `Operation` : ReturnType="Unit" (texte) ; Scope ; paramètres = `ModelChildren/Parameter Type=`.
+- `EnumerationLiteral` avec `<Classifiers><Class Idref=enum/>`.
+- Liens dans `ModelRelationshipContainer "relationships"` > un conteneur par type
+  (Generalization, Realization, Association, Dependency).
+  - Generalization : **From = parent**, To = enfant (VP trace par défaut du général
+    vers le spécifique ; le triangle est au point de départ).
+  - Realization : **From = interface**, To = classe (triangle au départ).
+  - Dependency : From = client, To = fournisseur (flèche à l'arrivée), stéréotype
+    en enfant `Stereotypes` ; le stéréotype est un élément `Stereotype BaseType="Dependency"`.
+  - Association : `FromEnd` / `ToEnd` > `AssociationEnd` (Multiplicity, Name = rôle,
+    Navigable, AggregationKind = None | Composited | Shared sur le bout « tout »).
+    Une seule flèche : bout départ Navigable="Unspecified", bout arrivée "Navigable".
+    Deux bouts "Navigable" = trait simple sans flèche. Les associations ne sont pas
+    listées dans les Simple relationships des classes.
+- Vue : `ClassDiagram` > `Shapes` (Package avec `DiagramElementChildren` imbriqués,
+  coordonnées absolues) et `Connectors`. Une classe peut apparaître dans un
+  diagramme sans son paquetage. Association vue : `RoleA` (= From) / `RoleB` avec
+  `NameCaption` (rôle) et `MultiplicityCaption`, plus `MultiplicityARectangle` /
+  `B` ; `Caption` = nom ; `ShowDirection="true"` affiche ▸.
+- Hauteur d'une classe : en-tête 16 (32 avec stéréotype) + pour chaque
+  compartiment non vide 16 × lignes + 4, + 4, minimum 40.
+
 ## Autres types de diagrammes (classe, cas d'utilisation, séquence…)
 
 Même principe, mais balises différentes : demander un export d'exemple du type

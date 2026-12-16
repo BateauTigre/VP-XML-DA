@@ -1,6 +1,6 @@
 ---
-name: vp-xml-diagram
-description: "À utiliser quand Arthur veut un diagramme UML (surtout un diagramme d'activité avec couloirs) prêt à importer dans Visual Paradigm, à partir d'une image, d'un PlantUML ou d'une description : génère un XML importable via Project > Import > XML."
+name: "vp-xml-diagram"
+description: "À utiliser quand Arthur veut un diagramme UML (activité avec couloirs ou diagramme de classes) prêt à importer dans Visual Paradigm, à partir d'une image, d'un PlantUML ou d'une description : génère un XML importable via Project > Import > XML."
 ---
 
 # Diagramme → fichier importable dans Visual Paradigm
@@ -90,11 +90,59 @@ qu'il ne reste aucune couleur avant de livrer.
    - ouvrir le diagramme depuis le Diagram Navigator.
    Si VP refuse le fichier : demander une capture de l'erreur.
 
+## Diagramme de classes (automatique)
+
+Template : `assets/template-classes/` (export réel avec paquetages imbriqués,
+classe, classe abstraite, interface, énumération, attributs dont un statique
+avec valeur initiale, opération statique, héritage, réalisation, association
+avec rôles / multiplicités / nom / flèche, réflexive, composition, agrégation,
+dépendances «uses» / «creates»). Exemple complet : les 7 diagrammes de la SAE
+dans `assets/exemples/classes/` (`classes.py` = contenu, `spec.py` = placement).
+
+1. **Contenu** (`classes.py`) : `cl(key, nom, stereo=[...], attrs=[...], ops=[...],
+   lits=[...], abstract=True)`.
+   - membres en texte UML : `'-prix : Double'`, `'+reserver(quantite : Int) : Boolean'` ;
+     `$` juste après la visibilité = statique (souligné) : `'-$SEUIL : Int = 5'` ;
+   - interface = stéréotype `'Interface'`, énumération = `'enumeration'` + `lits` ;
+     on peut cumuler (`['Interface', 'externe']`).
+2. **Placement** (`spec.py`) : une liste `DIAGRAMS` ; chaque diagramme a un
+   `title`, un `wrapper` (paquetage du Model Explorer qui range ce diagramme, pour
+   que les copies «externe» d'une même classe ne se marchent pas dessus),
+   des `packages` (`P(nom, [(key, x, y), ...])`, le cadre est calculé autour des
+   classes) et des `links` :
+   `lk(type, a, b, côté_a, côté_b, fraction_a, fraction_b, ...)`
+   - types : `gen` (a = parent), `real` (a = interface), `dep` (a → b, `stereo=`),
+     `assoc` (sans flèche), `nav` (flèche vers b), `comp` / `aggr` (a = le tout,
+     losange côté a) ;
+   - côtés `T B L R`, fraction = position le long du côté (0 à 1) ;
+   - `name=`, `ma=`/`mb=` (multiplicités), `ra=`/`rb=` (rôles, sans le « - ») ;
+   - routage à angle droit automatique ; `mid=` pour choisir où il tourne,
+     `via=[(x, y), ...]` pour imposer le chemin (obligatoire pour un réflexif) ;
+   - étiquettes : `name_at=(x, y)` pour déplacer le nom / stéréotype,
+     `flip_RoleA=True` / `flip_RoleB=True` pour échanger multiplicité et rôle de côté.
+   - Le sens de lecture du nom (« est édité par ▸ ») va de a vers b : mettre le sujet en a.
+3. **Générer et contrôler** :
+   ```bash
+   python3 -I $S/scripts/gen_class.py spec.py $S/assets/template-classes/template.xml sortie/diagrammes.xml
+   python3 -I $S/scripts/validate.py sortie/diagrammes.xml $S/assets/template-classes/template.xml
+   python3 -I $S/scripts/preview_class.py sortie/diagrammes.xml apercus/
+   ```
+   `preview_class.py` dessine chaque diagramme et liste les **lignes qui se
+   croisent**, les **lignes qui traversent une classe** et les **étiquettes qui
+   se chevauchent**. Arthur ne veut aucune ligne qui en « mord » une autre :
+   corriger jusqu'à 0 problème (déplacer les classes, changer côtés / fractions,
+   `via`), puis regarder chaque PNG avec Read.
+   Conseils de placement : poser les classes en grille avec ~60 px d'écart ;
+   faire sortir les lignes d'un même côté dans le même ordre que leurs cibles ;
+   les longs détours passent hors des paquetages (couloir à gauche ou au-dessus).
+4. **Livrer** : un seul XML pour tous les diagrammes, avec `assets/template-classes/data`
+   copié en `data/` à côté, et les aperçus ; import dans un projet vide.
+
 ## Un élément ou un type de diagramme pas encore géré
 
 Le script ne sait recopier que ce qu'il a vu dans un export réel. Pour un
-nouvel élément (fork/join, noeud objet, signal…) ou un autre type de
-diagramme (classes, cas d'utilisation, séquence, états…) :
+nouvel élément (fork/join, noeud objet, signal, note, classe d'association…) ou
+un autre type de diagramme (cas d'utilisation, séquence, états…) :
 
 1. Demander à Arthur un **petit diagramme d'exemple** du type voulu, qui
    contient un exemplaire de chaque élément et de chaque type de lien, avec des
