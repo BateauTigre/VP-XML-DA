@@ -33,7 +33,8 @@ def members(m):
             attrs.append((t, c.get('Scope') == 'classifier'))
         elif c.tag == 'Operation':
             ps = ', '.join(f"{p.get('Name')} : {p.get('Type')}" for p in c.findall('ModelChildren/Parameter'))
-            ops.append((f"{VSYM.get(c.get('Visibility'), '')}{c.get('Name')}({ps}) : {c.get('ReturnType')}", c.get('Scope') == 'classifier'))
+            rt = c.get('ReturnType') or (c.find('ReturnType/*').get('Name') if c.find('ReturnType/*') is not None else None)
+            ops.append((f"{VSYM.get(c.get('Visibility'), '')}{c.get('Name')}({ps})" + (f" : {rt}" if rt else ''), c.get('Scope') == 'classifier'))
     return st, lits, attrs, ops
 
 

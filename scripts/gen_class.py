@@ -44,7 +44,7 @@ def parse_op(s):
     for p in [p for p in ps.split(',') if p.strip()]:
         pn, pt = [x.strip() for x in p.split(':', 1)]
         params.append((pn, pt))
-    return dict(vis=VIS[v], static=bool(st), name=n, params=params, ret=(ret or 'void').strip(), text=s.replace('$', ''))
+    return dict(vis=VIS[v], static=bool(st), name=n, params=params, ret=ret.strip() if ret else None, text=s.replace('$', ''))
 
 
 def class_size(c):
@@ -282,7 +282,11 @@ def main():
                                 e.attrib.pop('InitialValue', None)
                         elif kind == 'o':
                             e = ET.SubElement(mc, 'Operation', dict(T_OP.attrib)); stamp(e, nid(), m['name'])
-                            e.set('ReturnType', m['ret']); e.set('Visibility', m['vis'])
+                            if m['ret']:
+                                e.set('ReturnType', m['ret'])
+                            else:  # pas de type de retour : rien après les parenthèses
+                                e.attrib.pop('ReturnType', None)
+                            e.set('Visibility', m['vis'])
                             e.set('Scope', 'classifier' if m['static'] else 'instance')
                             if c.get('abstract_ops') or 'Interface' in c.get('stereo', []):
                                 pass

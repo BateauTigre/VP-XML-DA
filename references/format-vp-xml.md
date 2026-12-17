@@ -93,7 +93,7 @@ ObjectFlow, diagramme sans couloir.
   ToSimpleRelationships, MasterView.
 - `Attribute` : Type="String" (texte) ou `<Type><Class Idref/></Type>` ; Visibility ;
   Scope="classifier" = statique ; InitialValue="5".
-- `Operation` : ReturnType="Unit" (texte) ; Scope ; paramètres = `ModelChildren/Parameter Type=`.
+- `Operation` : ReturnType="Unit" (texte), ou `<ReturnType><Class Idref/></ReturnType>`, ou rien du tout (pas de type de retour : on retire l'attribut) ; Scope ; paramètres = `ModelChildren/Parameter Type=`.
 - `EnumerationLiteral` avec `<Classifiers><Class Idref=enum/>`.
 - Liens dans `ModelRelationshipContainer "relationships"` > un conteneur par type
   (Generalization, Realization, Association, Dependency).
