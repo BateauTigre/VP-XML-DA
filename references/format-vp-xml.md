@@ -115,6 +115,22 @@ ObjectFlow, diagramme sans couloir.
 - Hauteur d'une classe : en-tête 16 (32 avec stéréotype) + pour chaque
   compartiment non vide 16 × lignes + 4, + 4, minimum 40.
 
+## Diagramme de cas d'utilisation (appris sur l'export du 17/12/2026)
+
+- Modèle : `System` > `ModelChildren` > `UseCase` ; les `Actor` sont à la racine de `Models`.
+- `UseCase` : stéréotype `UseCase` (créé par VP) + `TaggedValues` (Level, Complexity…,
+  à recopier avec des Id neufs) + `PrimaryActors` (acteurs reliés) + `UserID` « UC01 ».
+- `Actor` : `UserID` « AC01 », stéréotype optionnel (`Stereotype BaseType="Actor"`, ex. System).
+- Generalization entre acteurs : From = parent, To = enfant (triangle au départ).
+- Association acteur ↔ cas : comme en classes ; flèche = bout départ Navigable="Unspecified".
+- `Include` (From = cas de base, To = cas inclus) et `Extend` (From = cas qui étend,
+  To = cas étendu, + `ExtensionPoint`) ont un stéréotype Include / Extend ; conteneurs
+  « Include » / « Extend » dans relationships.
+- Vue : `UseCaseDiagram` > `Shapes` : `System` (avec `DiagramElementChildren` = UseCase),
+  `Actor` (30 × 60, `Caption Side="South"` en coordonnées absolues sous l'acteur,
+  hauteur 32 avec stéréotype) ; `Connectors` : Generalization, Association, Include, Extend
+  (Caption = étiquette «include»).
+
 ## Autres types de diagrammes (classe, cas d'utilisation, séquence…)
 
 Même principe, mais balises différentes : demander un export d'exemple du type

@@ -1,6 +1,6 @@
 ---
 name: "vp-xml-diagram"
-description: "À utiliser quand Arthur veut un diagramme UML (activité avec couloirs ou diagramme de classes) prêt à importer dans Visual Paradigm, à partir d'une image, d'un PlantUML ou d'une description : génère un XML importable via Project > Import > XML."
+description: "À utiliser quand Arthur veut un diagramme UML (activité avec couloirs, diagramme de classes ou cas d'utilisation) prêt à importer dans Visual Paradigm, à partir d'une image, d'un PlantUML ou d'une description : génère un XML importable via Project > Import > XML."
 ---
 
 # Diagramme → fichier importable dans Visual Paradigm
@@ -138,11 +138,46 @@ dans `assets/exemples/classes/` (`classes.py` = contenu, `spec.py` = placement).
 4. **Livrer** : un seul XML pour tous les diagrammes, avec `assets/template-classes/data`
    copié en `data/` à côté, et les aperçus ; import dans un projet vide.
 
+## Diagramme de cas d'utilisation (automatique)
+
+Template : `assets/template-usecase/` (export réel : système, cas d'utilisation,
+acteurs dont un stéréotypé «System», généralisation entre acteurs, association
+simple, association avec flèche, include, extend). Exemple complet :
+`assets/exemples/usecase/spec.py` (cas d'utilisation de la SAE).
+
+1. **Spec** (`spec.py`) : une liste `DIAGRAMS`, chaque diagramme a :
+   - `system=dict(name, x, y, w, h)` : le cadre du système ;
+   - `actors=[dict(key, name, x, y, stereo=['System'])]` (coin haut-gauche,
+     taille fixe 30 × 60, nom affiché dessous) ;
+   - `usecases=[dict(key, name, cx, cy)]` (centre de l'ellipse ; largeur calculée
+     d'après le nom, sur une seule ligne) ;
+   - `links=[lk(type, a, b, côté_a, côté_b, fraction_a, fraction_b, ...)]` :
+     `assoc` (trait simple), `nav` (flèche vers b, ex. acteur → cas, cas →
+     acteur «System»), `gen` (**a = parent**), `include` / `extend` (a → b,
+     pointillés avec «include» / «extend») ; `mid=`, `via=`, `name_at=` comme
+     pour les classes. Les points sont posés sur le bord de l'ellipse.
+2. **Générer et contrôler** :
+   ```bash
+   python3 -I $S/scripts/gen_usecase.py spec.py $S/assets/template-usecase/template.xml sortie/cas.xml
+   python3 -I $S/scripts/validate.py sortie/cas.xml $S/assets/template-usecase/template.xml
+   python3 -I $S/scripts/preview_usecase.py sortie/cas.xml apercus/
+   ```
+   Corriger jusqu'à 0 problème (croisements, ligne qui traverse un cas, un acteur
+   ou le nom d'un acteur, étiquette coupée), puis regarder le PNG.
+   Conseils de placement : acteurs à gauche, acteurs «System» à droite ; les cas
+   reliés aux mêmes acteurs proches ; un cas commun (Authentification) au centre,
+   les includes y arrivent par des côtés différents ; si deux cas sont reliés à la
+   fois à un acteur de droite et au cas commun, mettre le cas commun **sous** le
+   premier et l'autre **à droite** du cas commun (sinon un croisement est inévitable) ;
+   les détours passent hors du système (couloirs à gauche des acteurs).
+3. **Livrer** comme les autres : XML + `assets/template-usecase/data` copié en
+   `data/` + aperçu, import dans un projet vide.
+
 ## Un élément ou un type de diagramme pas encore géré
 
 Le script ne sait recopier que ce qu'il a vu dans un export réel. Pour un
 nouvel élément (fork/join, noeud objet, signal, note, classe d'association…) ou
-un autre type de diagramme (cas d'utilisation, séquence, états…) :
+un autre type de diagramme (séquence, états, composants…) :
 
 1. Demander à Arthur un **petit diagramme d'exemple** du type voulu, qui
    contient un exemplaire de chaque élément et de chaque type de lien, avec des
