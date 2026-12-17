@@ -103,6 +103,9 @@ dans `assets/exemples/classes/` (`classes.py` = contenu, `spec.py` = placement).
    lits=[...], abstract=True)`.
    - membres en texte UML : `'-prix : Double'`, `'+reserver(quantite : Int) : Boolean'` ;
      `$` juste après la visibilité = statique (souligné) : `'-$SEUIL : Int = 5'` ;
+   - opération **sans type de retour** : ne rien mettre après les parenthèses
+     (`'+vider()'`). Ne jamais ajouter `: Unit` ou `: void` qui n'est pas dans la
+     source d'Arthur : il ne les veut pas ;
    - interface = stéréotype `'Interface'`, énumération = `'enumeration'` + `lits` ;
      on peut cumuler (`['Interface', 'externe']`).
 2. **Placement** (`spec.py`) : une liste `DIAGRAMS` ; chaque diagramme a un
